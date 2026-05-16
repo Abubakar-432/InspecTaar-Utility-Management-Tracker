@@ -23,7 +23,7 @@ const updateProfileRules = [
     .withMessage('Name must be between 2 and 80 characters'),
 
   body('phone')
-    .optional()
+    .optional({ checkFalsy: true })
     .trim()
     .matches(/^(\+92|0)?[0-9]{10}$/)
     .withMessage('Please provide a valid Pakistani phone number'),

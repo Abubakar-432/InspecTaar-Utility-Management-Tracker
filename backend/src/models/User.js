@@ -61,8 +61,8 @@ const userSchema = new mongoose.Schema(
       type: String,
       trim: true,
       match: [
-        /^(\+92|0)?[0-9]{10}$/,
-        'Please provide a valid Pakistani phone number',
+        /^\+?\d{10,13}$/,
+        'Please provide a valid phone number (10–13 digits, optional + prefix)',
       ],
     },
     role: {

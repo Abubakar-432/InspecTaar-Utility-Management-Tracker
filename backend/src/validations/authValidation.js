@@ -39,10 +39,10 @@ const registerRules = [
     .withMessage('Password must contain at least one number'),
 
   body('phone')
-    .optional()
+    .optional({ checkFalsy: true })
     .trim()
-    .matches(/^(\+92|0)?[0-9]{10}$/)
-    .withMessage('Please provide a valid Pakistani phone number'),
+    .matches(/^\+?\d{10,13}$/)
+    .withMessage('Please provide a valid phone number (10–13 digits, optional + prefix)'),
 
   body('utilityProvider')
     .optional()
