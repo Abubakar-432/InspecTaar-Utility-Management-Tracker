@@ -65,6 +65,9 @@ app.get('/api/health', (req, res) => {
 // ----- API Routes (mounted module by module) -----
 app.use('/api/auth', require('./routes/authRoutes')); // Phase 1 Step 1.3 — done
 app.use('/api/users', require('./routes/userRoutes')); // Phase 1 Step 1.4 — done
+
+// PHASE 2 ROUTES
+app.use('/api/wallet', require('./routes/walletRoutes'));
 // Phase 2 Step 2.2: app.use('/api/wallet', require('./routes/walletRoutes'));
 // Phase 2 Step 2.2: app.use('/api/wallet', require('./routes/walletRoutes'));
 // Phase 2 Step 2.4: app.use('/api/transactions', require('./routes/transactionRoutes'));
