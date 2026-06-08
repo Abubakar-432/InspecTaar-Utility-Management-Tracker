@@ -5,7 +5,12 @@ const validate = require('../middlewares/validate');
 const { walletLimiter } = require('../middlewares/rateLimiter');
 
 const walletController = require('../controllers/walletController');
-const { depositRules } = require('../validations/walletValidation');
+
+const {
+  depositRules,
+  withdrawRules,
+  transferRules,
+} = require('../validations/walletValidation');
 
 const router = express.Router();
 
@@ -21,6 +26,20 @@ router.post(
   depositRules,
   validate,
   walletController.deposit
+);
+
+router.post(
+  '/withdraw',
+  withdrawRules,
+  validate,
+  walletController.withdraw
+);
+
+router.post(
+  '/transfer',
+  transferRules,
+  validate,
+  walletController.transfer
 );
 
 module.exports = router;
