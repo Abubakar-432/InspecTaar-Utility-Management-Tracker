@@ -4,11 +4,11 @@
   "description": "Inspec-Taar backend API — household utility wallet & budget fintech system",
   "main": "src/server.js",
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "nodemon src/server.js",
-    "seed:admin": "node src/utils/seedAdmin.js",
-    "seed:categories": "node src/utils/seedCategories.js"
-  },
+  "start": "node src/server.js",
+  "dev": "nodemon src/server.js",
+  "seed-admin": "node src/utils/seedAdmin.js",
+  "seed-categories": "node src/utils/seedCategories.js"
+},
   "keywords": ["fintech", "wallet", "mern", "express", "mongodb"],
   "author": "Inspec-Taar Team",
   "license": "ISC",
