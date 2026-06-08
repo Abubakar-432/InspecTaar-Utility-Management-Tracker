@@ -1,5 +1,6 @@
 const Budget = require('../models/Budget');
 const Expense = require('../models/Expense');
+const createBudgetNotification = require('../utils/createBudgetNotification');
 
 const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
@@ -130,6 +131,12 @@ const getBudgetProgress = asyncHandler(async (req, res) => {
   } else if (percentageUsed >= 75) {
     status = 'watch';
   }
+
+  await createBudgetNotification({
+  userId: req.user._id,
+  category: budget.category,
+  percentageUsed,
+});
 
   return new ApiResponse(
     200,

@@ -80,7 +80,14 @@ app.use(
   '/api/budgets',
   require('./routes/budgetRoutes')
 );
-// Phase 2 Step 2.7: app.use('/api/notifications', require('./routes/notificationRoutes'));
+app.use(
+  '/api/notifications',
+  require('./routes/notificationRoutes')
+);
+app.use(
+  '/api/categories',
+  require('./routes/categoryRoutes')
+);
 // Phase 3 Step 3.1: app.use('/api/admin', require('./routes/adminRoutes'));
 
 // ----- 404 handler (after all routes) -----
