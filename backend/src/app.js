@@ -68,9 +68,10 @@ app.use('/api/users', require('./routes/userRoutes')); // Phase 1 Step 1.4 — d
 
 // PHASE 2 ROUTES
 app.use('/api/wallet', require('./routes/walletRoutes'));
-// Phase 2 Step 2.2: app.use('/api/wallet', require('./routes/walletRoutes'));
-// Phase 2 Step 2.2: app.use('/api/wallet', require('./routes/walletRoutes'));
-// Phase 2 Step 2.4: app.use('/api/transactions', require('./routes/transactionRoutes'));
+app.use(
+  '/api/transactions',
+  require('./routes/transactionRoutes')
+);
 // Phase 2 Step 2.5: app.use('/api/expenses', require('./routes/expenseRoutes'));
 // Phase 2 Step 2.6: app.use('/api/budgets', require('./routes/budgetRoutes'));
 // Phase 2 Step 2.7: app.use('/api/notifications', require('./routes/notificationRoutes'));
