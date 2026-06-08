@@ -92,7 +92,10 @@ app.use(
   '/api/reports',
   require('./routes/reportRoutes')
 );
-// Phase 3 Step 3.1: app.use('/api/admin', require('./routes/adminRoutes'));
+app.use(
+  '/api/admin',
+  require('./routes/adminRoutes')
+);
 
 // ----- 404 handler (after all routes) -----
 app.use(notFound);
