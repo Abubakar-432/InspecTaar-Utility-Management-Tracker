@@ -51,7 +51,9 @@ const getSummary = asyncHandler(async (req, res) => {
 const deposit = asyncHandler(async (req, res) => {
   const { amount } = req.body;
 
-  const wallet = await Wallet.findOne({ userId: req.user._id });
+  const wallet = await Wallet.findOne({
+    userId: req.user._id,
+  });
 
   if (!wallet) {
     throw new ApiError(404, 'Wallet not found');
@@ -64,6 +66,13 @@ const deposit = asyncHandler(async (req, res) => {
     );
   }
 
+  const suspiciousData =
+    await checkSuspiciousActivity({
+      user: req.user,
+      amount,
+      type: 'deposit',
+    });
+
   wallet.balance += amount;
   wallet.totalDeposits += amount;
 
@@ -74,9 +83,15 @@ const deposit = asyncHandler(async (req, res) => {
     receiverId: req.user._id,
     amount,
     type: 'deposit',
-    status: 'successful',
+    status: suspiciousData.suspiciousFlag
+      ? 'flagged'
+      : 'successful',
     category: 'wallet',
     description: 'Demo wallet deposit',
+    suspiciousFlag:
+      suspiciousData.suspiciousFlag,
+    suspiciousReasons:
+      suspiciousData.suspiciousReasons,
   });
 
   return new ApiResponse(
@@ -195,15 +210,13 @@ const transfer = asyncHandler(async (req, res) => {
     );
   }
 
-  const senderWallet =
-    await Wallet.findOne({
-      userId: sender._id,
-    });
+  const senderWallet = await Wallet.findOne({
+    userId: sender._id,
+  });
 
-  const receiverWallet =
-    await Wallet.findOne({
-      userId: receiver._id,
-    });
+  const receiverWallet = await Wallet.findOne({
+    userId: receiver._id,
+  });
 
   if (!senderWallet || !receiverWallet) {
     throw new ApiError(
@@ -247,24 +260,22 @@ const transfer = asyncHandler(async (req, res) => {
   await senderWallet.save();
   await receiverWallet.save();
 
-  const transaction =
-    await Transaction.create({
-      transactionId:
-        generateTransactionId(),
-      senderId: sender._id,
-      receiverId: receiver._id,
-      amount,
-      type: 'transfer',
-      status: suspiciousData.suspiciousFlag
-        ? 'flagged'
-        : 'successful',
-      category: 'wallet',
-      description: `Transfer to ${receiver.email}`,
-      suspiciousFlag:
-        suspiciousData.suspiciousFlag,
-      suspiciousReasons:
-        suspiciousData.suspiciousReasons,
-    });
+  const transaction = await Transaction.create({
+    transactionId: generateTransactionId(),
+    senderId: sender._id,
+    receiverId: receiver._id,
+    amount,
+    type: 'transfer',
+    status: suspiciousData.suspiciousFlag
+      ? 'flagged'
+      : 'successful',
+    category: 'wallet',
+    description: `Transfer to ${receiver.email}`,
+    suspiciousFlag:
+      suspiciousData.suspiciousFlag,
+    suspiciousReasons:
+      suspiciousData.suspiciousReasons,
+  });
 
   return new ApiResponse(
     200,

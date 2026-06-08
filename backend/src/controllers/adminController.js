@@ -1,4 +1,7 @@
 const User = require('../models/User');
+const Transaction = require('../models/Transaction');
+const Expense = require('../models/Expense');
+const Budget = require('../models/Budget');
 
 const ApiError = require('../utils/ApiError');
 const ApiResponse = require('../utils/ApiResponse');
@@ -83,9 +86,72 @@ const unblockUser = asyncHandler(async (req, res) => {
   ).send(res);
 });
 
+const getSuspiciousTransactions = asyncHandler(
+  async (req, res) => {
+    const transactions =
+      await Transaction.find({
+        suspiciousFlag: true,
+      })
+        .sort({ createdAt: -1 })
+        .populate(
+          'senderId',
+          'name email'
+        )
+        .populate(
+          'receiverId',
+          'name email'
+        );
+
+    return new ApiResponse(
+      200,
+      { transactions },
+      'Suspicious transactions retrieved successfully'
+    ).send(res);
+  }
+);
+
+const getAdminStatistics = asyncHandler(
+  async (req, res) => {
+    const [
+      totalUsers,
+      activeUsers,
+      blockedUsers,
+      totalTransactions,
+      totalExpenses,
+      totalBudgets,
+    ] = await Promise.all([
+      User.countDocuments(),
+      User.countDocuments({
+        status: 'active',
+      }),
+      User.countDocuments({
+        status: 'blocked',
+      }),
+      Transaction.countDocuments(),
+      Expense.countDocuments(),
+      Budget.countDocuments(),
+    ]);
+
+    return new ApiResponse(
+      200,
+      {
+        totalUsers,
+        activeUsers,
+        blockedUsers,
+        totalTransactions,
+        totalExpenses,
+        totalBudgets,
+      },
+      'Admin statistics retrieved successfully'
+    ).send(res);
+  }
+);
+
 module.exports = {
   getAllUsers,
   getUserById,
   blockUser,
   unblockUser,
+  getSuspiciousTransactions,
+  getAdminStatistics,
 };

@@ -34,4 +34,14 @@ router.put(
   adminController.unblockUser
 );
 
+router.get(
+  '/suspicious-transactions',
+  adminController.getSuspiciousTransactions
+);
+
+router.get(
+  '/statistics',
+  adminController.getAdminStatistics
+);
+
 module.exports = router;
