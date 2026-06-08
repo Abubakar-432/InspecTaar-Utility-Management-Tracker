@@ -22,6 +22,8 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
 import NotFoundPage from './pages/NotFoundPage';
+import ExpensesPage from './pages/ExpensesPage';
+import BudgetsPage from './pages/BudgetsPage';
 
 function App() {
   return (
@@ -41,6 +43,24 @@ function App() {
                 <DashboardPage />
               </ProtectedRoute>
             }
+          />
+
+          <Route
+            path="/expenses"
+            element={
+            <ProtectedRoute>
+            <ExpensesPage />
+            </ProtectedRoute>
+           }
+          />
+
+          <Route
+           path="/budgets"
+           element={
+           <ProtectedRoute>
+           <BudgetsPage />
+           </ProtectedRoute>
+          }
           />
 
           {/* 404 — must be last */}
