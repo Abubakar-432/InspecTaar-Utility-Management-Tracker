@@ -76,7 +76,10 @@ app.use(
   '/api/expenses',
   require('./routes/expenseRoutes')
 );
-// Phase 2 Step 2.6: app.use('/api/budgets', require('./routes/budgetRoutes'));
+app.use(
+  '/api/budgets',
+  require('./routes/budgetRoutes')
+);
 // Phase 2 Step 2.7: app.use('/api/notifications', require('./routes/notificationRoutes'));
 // Phase 3 Step 3.1: app.use('/api/admin', require('./routes/adminRoutes'));
 
