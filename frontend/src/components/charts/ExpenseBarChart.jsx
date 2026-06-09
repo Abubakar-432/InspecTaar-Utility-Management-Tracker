@@ -8,6 +8,8 @@ import {
   CartesianGrid,
 } from 'recharts';
 
+import { Cell } from 'recharts';
+
 const ExpenseBarChart = ({
   expenses = [],
 }) => {
@@ -67,9 +69,28 @@ const ExpenseBarChart = ({
 
             <Bar
               dataKey="value"
-              fill="#2563eb"
               radius={[8, 8, 0, 0]}
-            />
+            >
+             {chartData.map((entry, index) => {
+               const colors = {
+                 Electricity: '#f59e0b',
+                 Gas: '#f97316',
+                 Water: '#3b82f6',
+                 Internet: '#8b5cf6',
+                 Other: '#64748b',
+               };
+
+               return (
+                 <Cell
+                  key={`cell-${index}`}
+                  fill={
+                    colors[entry.name] ||
+                    '#64748b'
+                  }
+                 />
+               );
+             })}
+            </Bar>
           </BarChart>
         </ResponsiveContainer>
       </div>

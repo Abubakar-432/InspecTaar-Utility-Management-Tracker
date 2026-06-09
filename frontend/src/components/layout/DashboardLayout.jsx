@@ -1,7 +1,10 @@
 import { useState } from 'react';
-import { FiMenu, FiX } from 'react-icons/fi';
+import { FiMenu } from 'react-icons/fi';
+
 import Sidebar from './Sidebar';
 import Navbar from './Navbar';
+
+import logo from '../../assets/logo.png';
 
 const DashboardLayout = ({ children }) => {
   const [sidebarOpen, setSidebarOpen] =
@@ -37,11 +40,19 @@ const DashboardLayout = ({ children }) => {
             <FiMenu size={24} />
           </button>
 
-          <h1 className="font-bold text-lg text-blue-600">
-            Inspec-Taar
-          </h1>
+          <div className="flex items-center gap-2">
+            <img
+              src={logo}
+              alt="Inspec-Taar"
+              className="h-8 w-8 object-contain"
+            />
 
-          <div />
+            <span className="font-bold text-lg text-blue-600">
+              Inspec-Taar
+            </span>
+          </div>
+
+          <div className="w-6" />
         </div>
 
         <Navbar />

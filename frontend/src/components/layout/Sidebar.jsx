@@ -1,4 +1,7 @@
 import { NavLink } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { FiLogOut } from 'react-icons/fi';
+import logo from '../../assets/logo.png';
 import {
   FiHome,
   FiDollarSign,
@@ -12,6 +15,7 @@ const Sidebar = ({
   sidebarOpen,
   setSidebarOpen,
 }) => {
+  const { logout } = useAuth();
   const links = [
     {
       name: 'Dashboard',
@@ -55,10 +59,24 @@ const Sidebar = ({
         lg:translate-x-0
       `}
     >
-      <div className="flex justify-between items-center p-5 border-b border-blue-600">
-        <h2 className="font-bold text-xl">
-          Inspec-Taar
-        </h2>
+    <div className="flex justify-between items-center p-5 border-b border-blue-600">
+      <div className="flex items-center gap-4">
+        <img
+          src={logo}
+          alt="Inspec-Taar"
+          className="h-20 w-20 object-contain"
+        />
+
+      <div>
+         <h2 className="font-bold text-xl text-white">
+           Inspec-Taar
+         </h2>
+
+         <p className="text-xs text-blue-200">
+           Utility Management
+         </p>
+      </div>
+    </div>
 
         <button
           className="lg:hidden"
@@ -92,6 +110,15 @@ const Sidebar = ({
           </NavLink>
         ))}
       </nav>
+      <div className="absolute bottom-6 left-4 right-4">
+        <button
+          onClick={logout}
+          className="w-full flex items-center justify-center gap-2 bg-red-500 hover:bg-red-600 text-white py-3 rounded-xl transition"
+        >
+          <FiLogOut />
+          Logout
+        </button>
+      </div>
     </aside>
   );
 };

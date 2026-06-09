@@ -8,11 +8,11 @@ import {
 } from 'recharts';
 
 const COLORS = [
-  '#2563eb',
-  '#3b82f6',
-  '#60a5fa',
-  '#93c5fd',
-  '#bfdbfe',
+  '#f59e0b', // Electricity (yellow)
+  '#f97316', // Gas (orange)
+  '#3b82f6', // Water (blue)
+  '#8b5cf6', // Internet (purple)
+  '#64748b', // Other (slate)
 ];
 
 const ExpensePieChart = ({

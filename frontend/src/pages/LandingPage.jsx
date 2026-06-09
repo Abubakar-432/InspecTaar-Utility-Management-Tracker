@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { motion } from 'framer-motion';
+import logo from '../assets/logo-blue.png';
+
 import {
   FiZap,
   FiDroplet,
@@ -109,8 +111,16 @@ const LandingPage = () => {
               duration: 0.6,
             }}
           >
-            <div className="inline-flex items-center bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-sm font-medium mb-6">
-              Utility Management Platform
+            <div className="mb-8">
+              <img
+               src={logo}
+               alt="Inspec-Taar"
+               className="h-24 w-auto mb-6"
+              />
+
+             <div className="inline-flex items-center bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-sm font-medium">
+               Utility Management Platform
+             </div>
             </div>
 
             <h1 className="text-5xl lg:text-6xl font-bold text-slate-900 leading-tight">

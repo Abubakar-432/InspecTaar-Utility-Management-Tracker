@@ -6,12 +6,21 @@ import { reportService } from '../services/reportService';
 import DashboardLayout from '../components/layout/DashboardLayout';
 import StatCard from '../components/ui/StatCard';
 import ExpensePieChart from '../components/charts/ExpensePieChart';
+import ExpenseBarChart from '../components/charts/ExpenseBarChart';
+import BudgetUsageCard from '../components/ui/BudgetUsageCard';
+import TopCategoryCard from '../components/ui/TopCategoryCard';
+import BudgetExpenseChart from '../components/charts/BudgetExpenseChart';
+import DashboardAlerts from '../components/dashboard/DashboardAlerts';
+
+import { motion } from 'framer-motion';
 
 import {
   FiCreditCard,
   FiArrowDownCircle,
   FiArrowUpCircle,
   FiRepeat,
+  FiTarget,
+  FiActivity,
 } from 'react-icons/fi';
 
 const formatPKR = (amount) =>
@@ -24,49 +33,85 @@ const formatPKR = (amount) =>
 const DashboardPage = () => {
   const { user } = useAuth();
 
-  const [wallet, setWallet] = useState(null);
-  const [expenses, setExpenses] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [wallet, setWallet] =
+    useState(null);
+
+  const [expenses, setExpenses] =
+    useState([]);
+
+  const [reportData, setReportData] =
+    useState(null);
+
+  const [loading, setLoading] =
+    useState(true);
 
   useEffect(() => {
-    const loadDashboard = async () => {
-      try {
-        const profileResponse =
-          await userService.getProfile();
-
-        setWallet(
-          profileResponse.data.data.wallet
-        );
-
+    const loadDashboard =
+      async () => {
         try {
-          const reportResponse =
-            await reportService.getDashboardReport();
+          const profileResponse =
+            await userService.getProfile();
 
-          console.log(
-            reportResponse.data.data
+          setWallet(
+            profileResponse.data.data
+              .wallet
           );
 
-          setExpenses(
-            reportResponse.data.data
-              ?.expenses || []
-          );
+          try {
+            const reportResponse =
+              await reportService.getDashboardReport();
+
+            setReportData(
+              reportResponse.data.data
+            );
+
+            setExpenses(
+              reportResponse.data.data
+                ?.expenses || []
+            );
+          } catch (error) {
+            console.log(
+              'Dashboard report unavailable'
+            );
+          }
         } catch (error) {
-          console.log(
-            'Dashboard report unavailable'
-          );
+          console.error(error);
+        } finally {
+          setLoading(false);
         }
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    };
+      };
 
     loadDashboard();
   }, []);
 
   const firstName =
-    user?.name?.split(' ')[0] || 'User';
+    user?.name?.split(' ')[0] ||
+    'User';
+
+  const topCategory = (() => {
+    const totals = {};
+
+    expenses.forEach(
+      (expense) => {
+        totals[
+          expense.category
+        ] =
+          (totals[
+            expense.category
+          ] || 0) +
+          expense.amount;
+      }
+    );
+
+    const sorted =
+      Object.entries(
+        totals
+      ).sort(
+        (a, b) => b[1] - a[1]
+      );
+
+    return sorted[0] || null;
+  })();
 
   return (
     <DashboardLayout>
@@ -74,18 +119,29 @@ const DashboardPage = () => {
         {/* Header */}
         <div>
           <h1 className="text-3xl md:text-4xl font-bold text-slate-800">
-            Welcome back, {firstName}
+            Welcome back,{' '}
+            {firstName}
           </h1>
 
           <p className="text-slate-500 mt-2">
-            Monitor your utility bills,
-            expenses and budgets in one
-            place.
+            Monitor your utility
+            bills, expenses and
+            budgets in one place.
           </p>
         </div>
 
         {/* Wallet Hero */}
-        <div className="bg-gradient-to-r from-blue-700 via-blue-600 to-blue-500 rounded-3xl p-8 shadow-xl text-white">
+        <motion.div
+          initial={{
+            opacity: 0,
+            y: 20,
+          }}
+          animate={{
+            opacity: 1,
+            y: 0,
+          }}
+          className="bg-gradient-to-r from-blue-700 via-blue-600 to-blue-500 rounded-3xl p-8 shadow-xl text-white"
+        >
           <p className="text-blue-100">
             Wallet Balance
           </p>
@@ -102,16 +158,18 @@ const DashboardPage = () => {
             Utility Tracking &
             Financial Monitoring
           </p>
-        </div>
+        </motion.div>
 
-        {/* Stats */}
+        {/* Wallet Stats */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
           <StatCard
             title="Deposits"
             value={formatPKR(
               wallet?.totalDeposits
             )}
-            icon={<FiCreditCard />}
+            icon={
+              <FiCreditCard />
+            }
           />
 
           <StatCard
@@ -119,7 +177,9 @@ const DashboardPage = () => {
             value={formatPKR(
               wallet?.totalWithdrawals
             )}
-            icon={<FiArrowDownCircle />}
+            icon={
+              <FiArrowDownCircle />
+            }
           />
 
           <StatCard
@@ -127,7 +187,9 @@ const DashboardPage = () => {
             value={formatPKR(
               wallet?.totalTransfersIn
             )}
-            icon={<FiArrowUpCircle />}
+            icon={
+              <FiArrowUpCircle />
+            }
           />
 
           <StatCard
@@ -139,53 +201,114 @@ const DashboardPage = () => {
           />
         </div>
 
+        {/* Analytics */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-6">
+
+        <div className="xl:col-span-2">
+          <BudgetUsageCard
+           percentage={
+           reportData?.budgetUsagePercentage || 0
+           }
+           spent={
+           reportData?.totalExpenses || 0
+           }
+           budget={
+           reportData?.totalBudgetAmount || 0
+           }
+          />
+        </div>
+
+        <StatCard
+         title="Total Budgets"
+         value={
+         reportData?.totalBudgets || 0
+         }
+         icon={<FiTarget />}
+        />
+
+        <StatCard
+         title="Expense Records"
+         value={
+         reportData?.totalExpenseRecords || 0
+         }
+         icon={<FiActivity />}
+        />
+
+        <TopCategoryCard
+          category={
+            topCategory
+              ? topCategory[0]
+              : null
+          }
+          amount={
+            topCategory
+            ? topCategory[1]
+            : 0
+          }
+        />
+      </div>
+
         {/* Charts */}
-        <div className="grid lg:grid-cols-2 gap-6">
+        <div className="grid xl:grid-cols-2 gap-6">
           <ExpensePieChart
             expenses={expenses}
           />
 
-          <div className="bg-white rounded-2xl shadow-md border border-slate-200 p-6">
-            <h2 className="text-lg font-semibold mb-4">
-              Quick Insights
-            </h2>
+          <ExpenseBarChart
+            expenses={expenses}
+          />
+        </div>
 
-            <div className="space-y-4">
-              <div className="border rounded-xl p-4">
-                <p className="text-sm text-slate-500">
-                  Utility Provider
-                </p>
+        <BudgetExpenseChart
+          expenses={
+           reportData?.expenses || []
+          }
+          budgets={
+           reportData?.budgets || []
+          }
+        />
 
-                <p className="font-semibold text-lg">
-                  {
-                    user?.utilityProvider
-                  }
-                </p>
-              </div>
+        <DashboardAlerts />
 
-              <div className="border rounded-xl p-4">
-                <p className="text-sm text-slate-500">
-                  Household Size
-                </p>
+        {/* Quick Insights */}
+        <div className="bg-white rounded-2xl shadow-md border border-slate-200 p-6">
+          <h2 className="text-xl font-semibold mb-6">
+            Quick Insights
+          </h2>
 
-                <p className="font-semibold text-lg">
-                  {
-                    user?.householdSize
-                  }{' '}
-                  people
-                </p>
-              </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
+            <InsightCard
+              label="Utility Provider"
+              value={
+                user?.utilityProvider
+              }
+            />
 
-              <div className="border rounded-xl p-4">
-                <p className="text-sm text-slate-500">
-                  Account Status
-                </p>
+            <InsightCard
+              label="Household Size"
+              value={`${user?.householdSize} people`}
+            />
 
-                <p className="font-semibold text-green-600">
-                  {user?.status}
-                </p>
-              </div>
-            </div>
+            <InsightCard
+              label="Account Status"
+              value={user?.status}
+              valueClass="text-green-600"
+            />
+
+            <InsightCard
+              label="Total Expenses"
+              value={formatPKR(
+                reportData?.totalExpenses
+              )}
+            />
+
+            <InsightCard
+              label="Total Budgets"
+              value={
+                reportData?.totalBudgets ||
+                0
+              }
+            />
           </div>
         </div>
 
@@ -233,6 +356,24 @@ const DashboardPage = () => {
     </DashboardLayout>
   );
 };
+
+const InsightCard = ({
+  label,
+  value,
+  valueClass = '',
+}) => (
+  <div className="border rounded-xl p-4">
+    <p className="text-sm text-slate-500">
+      {label}
+    </p>
+
+    <p
+      className={`font-semibold text-lg ${valueClass}`}
+    >
+      {value}
+    </p>
+  </div>
+);
 
 const InfoItem = ({
   label,
