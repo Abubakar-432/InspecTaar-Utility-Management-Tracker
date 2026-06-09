@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react';
 import { expenseService } from '../services/expenseService';
+import DashboardLayout from '../components/layout/DashboardLayout';
+import CategorySelect from '../components/ui/CategorySelect';
+import MonthSelect from '../components/ui/MonthSelect';
+import { motion } from 'framer-motion';
+import {
+  FiTrash2,
+  FiPlus,
+  FiDollarSign,
+} from 'react-icons/fi';
 
 const categories = [
   'Electricity',
@@ -16,234 +25,347 @@ const formatPKR = (amount) =>
     maximumFractionDigits: 0,
   }).format(amount || 0);
 
-const ExpensesPage = () => {
-  const [expenses, setExpenses] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+const getCategoryStyle = (category) => {
+  switch (category) {
+    case 'Electricity':
+      return 'bg-yellow-100 text-yellow-700';
+    case 'Water':
+      return 'bg-blue-100 text-blue-700';
+    case 'Gas':
+      return 'bg-orange-100 text-orange-700';
+    case 'Internet':
+      return 'bg-purple-100 text-purple-700';
+    default:
+      return 'bg-slate-100 text-slate-700';
+  }
+};
 
-  const [formData, setFormData] = useState({
-    category: 'Electricity',
-    amount: '',
-    billMonth: '',
-    notes: '',
-  });
+const ExpensesPage = () => {
+  const [expenses, setExpenses] =
+    useState([]);
+
+  const [loading, setLoading] =
+    useState(true);
+
+  const [error, setError] =
+    useState('');
+
+  const [formData, setFormData] =
+    useState({
+      category: 'Electricity',
+      amount: '',
+      billMonth: '',
+      notes: '',
+    });
 
   useEffect(() => {
     loadExpenses();
   }, []);
 
-  const loadExpenses = async () => {
-    try {
-      const response =
-        await expenseService.getExpenses();
+  const loadExpenses =
+    async () => {
+      try {
+        const response =
+          await expenseService.getExpenses();
 
-      setExpenses(
-        response.data.data.expenses || []
-      );
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          'Failed to load expenses'
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+        setExpenses(
+          response.data.data
+            .expenses || []
+        );
+      } catch (err) {
+        setError(
+          err.response?.data
+            ?.message ||
+            'Failed to load expenses'
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
 
   const handleChange = (e) => {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value,
+      [e.target.name]:
+        e.target.value,
     });
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit =
+    async (e) => {
+      e.preventDefault();
 
-    try {
-      await expenseService.createExpense({
-        category: formData.category,
-        amount: Number(formData.amount),
-        billMonth: formData.billMonth,
-        notes: formData.notes,
-      });
+      try {
+        await expenseService.createExpense(
+          {
+            category:
+              formData.category,
+            amount: Number(
+              formData.amount
+            ),
+            billMonth:
+              formData.billMonth,
+            notes: formData.notes,
+          }
+        );
 
-      setFormData({
-        category: 'Electricity',
-        amount: '',
-        billMonth: '',
-        notes: '',
-      });
+        setFormData({
+          category:
+            'Electricity',
+          amount: '',
+          billMonth: '',
+          notes: '',
+        });
 
-      loadExpenses();
-    } catch (err) {
-      alert(
-        err.response?.data?.message ||
-          'Failed to create expense'
-      );
-    }
-  };
+        loadExpenses();
+      } catch (err) {
+        alert(
+          err.response?.data
+            ?.message ||
+            'Failed to create expense'
+        );
+      }
+    };
 
-  const handleDelete = async (id) => {
-    const confirmed = window.confirm(
-      'Delete this expense?'
+  const handleDelete =
+    async (id) => {
+      if (
+        !window.confirm(
+          'Delete this expense?'
+        )
+      )
+        return;
+
+      try {
+        await expenseService.deleteExpense(
+          id
+        );
+
+        loadExpenses();
+      } catch (err) {
+        alert(
+          err.response?.data
+            ?.message ||
+            'Failed to delete expense'
+        );
+      }
+    };
+
+  const totalExpenses =
+    expenses.reduce(
+      (sum, expense) =>
+        sum + expense.amount,
+      0
     );
-
-    if (!confirmed) return;
-
-    try {
-      await expenseService.deleteExpense(id);
-
-      loadExpenses();
-    } catch (err) {
-      alert(
-        err.response?.data?.message ||
-          'Failed to delete expense'
-      );
-    }
-  };
-
-  if (loading) {
-    return (
-      <div className="p-8">
-        Loading expenses...
-      </div>
-    );
-  }
 
   return (
-    <div className="max-w-6xl mx-auto p-8">
-      <h1 className="text-3xl font-bold mb-6">
-        Expense Management
-      </h1>
+    <DashboardLayout>
+      <div className="space-y-8">
+        <div>
+          <h1 className="text-3xl font-bold">
+            Expense Management
+          </h1>
 
-      <form
-        onSubmit={handleSubmit}
-        className="border rounded-lg p-6 mb-8"
-      >
-        <h2 className="text-xl font-semibold mb-4">
-          Add Expense
-        </h2>
-
-        <div className="grid md:grid-cols-2 gap-4">
-          <select
-            name="category"
-            value={formData.category}
-            onChange={handleChange}
-            className="border p-3 rounded"
-          >
-            {categories.map((category) => (
-              <option
-                key={category}
-                value={category}
-              >
-                {category}
-              </option>
-            ))}
-          </select>
-
-          <input
-            type="number"
-            name="amount"
-            placeholder="Amount"
-            value={formData.amount}
-            onChange={handleChange}
-            className="border p-3 rounded"
-            required
-          />
-
-          <input
-            type="month"
-            name="billMonth"
-            value={formData.billMonth}
-            onChange={handleChange}
-            className="border p-3 rounded"
-            required
-          />
-
-          <input
-            type="text"
-            name="notes"
-            placeholder="Notes"
-            value={formData.notes}
-            onChange={handleChange}
-            className="border p-3 rounded"
-          />
+          <p className="text-slate-500 mt-2">
+            Track and manage
+            utility expenses.
+          </p>
         </div>
 
-        <button
-          type="submit"
-          className="mt-4 px-5 py-2 border rounded"
+        <motion.div
+          initial={{
+            opacity: 0,
+            y: 20,
+          }}
+          animate={{
+            opacity: 1,
+            y: 0,
+          }}
+          className="bg-gradient-to-r from-blue-700 to-blue-500 rounded-3xl text-white p-8 shadow-xl"
         >
-          Create Expense
-        </button>
-      </form>
+          <div className="flex items-center gap-4">
+            <FiDollarSign size={32} />
 
-      {error && (
-        <div className="mb-4 text-red-600">
-          {error}
+            <div>
+              <p className="text-blue-100">
+                Total Expenses
+              </p>
+
+              <h2 className="text-5xl font-bold text-white mt-2">
+                {formatPKR(
+                  totalExpenses
+                )}
+              </h2>
+            </div>
+          </div>
+        </motion.div>
+
+        <div className="bg-white rounded-2xl shadow-md border border-slate-200 p-8">
+          <h2 className="text-2xl font-semibold mb-6 flex items-center gap-2">
+            <FiPlus />
+            Add Expense
+          </h2>
+
+          <form
+            onSubmit={
+              handleSubmit
+            }
+            className="grid lg:grid-cols-2 gap-6"
+          >
+            <CategorySelect
+              value={
+                formData.category
+              }
+              onChange={(
+                value
+              ) =>
+                setFormData({
+                  ...formData,
+                  category:
+                    value,
+                })
+              }
+              options={
+                categories
+              }
+            />
+
+            <input
+              type="number"
+              name="amount"
+              placeholder="Amount"
+              value={
+                formData.amount
+              }
+              onChange={
+                handleChange
+              }
+              className="border border-slate-300 rounded-xl p-4"
+              required
+            />
+
+            <MonthSelect
+              value={
+                formData.billMonth
+              }
+              onChange={(
+                value
+              ) =>
+                setFormData({
+                  ...formData,
+                  billMonth:
+                    value,
+                })
+              }
+            />
+
+            <input
+              type="text"
+              name="notes"
+              placeholder="Notes"
+              value={
+                formData.notes
+              }
+              onChange={
+                handleChange
+              }
+              className="border border-slate-300 rounded-xl p-4"
+            />
+
+            <button
+              type="submit"
+              className="lg:col-span-2 bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-xl font-semibold"
+            >
+              Create Expense
+            </button>
+          </form>
         </div>
-      )}
 
-      {expenses.length === 0 ? (
-        <div>No expenses found.</div>
-      ) : (
-        <table className="w-full border">
-          <thead>
-            <tr>
-              <th className="border p-3">
-                Category
-              </th>
-              <th className="border p-3">
-                Amount
-              </th>
-              <th className="border p-3">
-                Bill Month
-              </th>
-              <th className="border p-3">
-                Notes
-              </th>
-              <th className="border p-3">
-                Actions
-              </th>
-            </tr>
-          </thead>
+        {/* Expense History */}
+        <div className="bg-white rounded-2xl shadow-md border border-slate-200 p-8">
+          <h2 className="text-2xl font-semibold mb-6">
+            Expense History
+          </h2>
 
-          <tbody>
-            {expenses.map((expense) => (
-              <tr key={expense._id}>
-                <td className="border p-3">
-                  {expense.category}
-                </td>
-
-                <td className="border p-3">
-                  {formatPKR(expense.amount)}
-                </td>
-
-                <td className="border p-3">
-                  {expense.billMonth}
-                </td>
-
-                <td className="border p-3">
-                  {expense.notes || '-'}
-                </td>
-
-                <td className="border p-3">
-                  <button
-                    onClick={() =>
-                      handleDelete(expense._id)
-                    }
-                    className="px-3 py-1 border rounded"
+          {loading ? (
+            <p>Loading...</p>
+          ) : expenses.length === 0 ? (
+            <p className="text-slate-500">
+              No expenses found.
+            </p>
+          ) : (
+            <div className="grid gap-5">
+              {expenses.map(
+                (expense) => (
+                  <motion.div
+                    key={expense._id}
+                    whileHover={{
+                      y: -3,
+                    }}
+                    className="border border-slate-200 rounded-2xl p-6 hover:shadow-lg transition-all"
                   >
-                    Delete
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </div>
+                    <div className="flex flex-col lg:flex-row lg:justify-between gap-5">
+                      <div>
+                        <span
+                          className={`inline-block px-3 py-1 rounded-full text-sm font-medium mb-3 ${getCategoryStyle(
+                            expense.category
+                          )}`}
+                        >
+                          {expense.category}
+                        </span>
+
+                        <p className="text-slate-500">
+                          {expense.billMonth}
+                        </p>
+
+                        {expense.notes && (
+                          <p className="mt-3 text-slate-700">
+                            {expense.notes}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-5">
+                        <div className="text-right">
+                          <p className="text-slate-500 text-sm">
+                            Amount
+                          </p>
+
+                          <p className="text-2xl font-bold text-slate-800">
+                            {formatPKR(
+                              expense.amount
+                            )}
+                          </p>
+                        </div>
+
+                        <button
+                          onClick={() =>
+                            handleDelete(
+                              expense._id
+                            )
+                          }
+                          className="text-red-500 hover:text-red-700 transition"
+                        >
+                          <FiTrash2
+                            size={22}
+                          />
+                        </button>
+                      </div>
+                    </div>
+                  </motion.div>
+                )
+              )}
+            </div>
+          )}
+        </div>
+
+        {error && (
+          <div className="text-red-600">
+            {error}
+          </div>
+        )}
+      </div>
+    </DashboardLayout>
   );
 };
 

@@ -24,6 +24,9 @@ import DashboardPage from './pages/DashboardPage';
 import NotFoundPage from './pages/NotFoundPage';
 import ExpensesPage from './pages/ExpensesPage';
 import BudgetsPage from './pages/BudgetsPage';
+import NotificationsPage from './pages/NotificationsPage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
+import AdminRoute from './routes/AdminRoute';
 
 function App() {
   return (
@@ -61,6 +64,24 @@ function App() {
            <BudgetsPage />
            </ProtectedRoute>
           }
+          />
+
+          <Route
+            path="/notifications"
+            element={
+            <ProtectedRoute>
+            <NotificationsPage />
+            </ProtectedRoute>
+           }
+          />
+
+          <Route
+            path="/admin"
+            element={
+            <AdminRoute>
+            <AdminDashboardPage />
+            </AdminRoute>
+           }
           />
 
           {/* 404 — must be last */}

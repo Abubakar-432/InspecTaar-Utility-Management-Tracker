@@ -1,5 +1,16 @@
 import { useEffect, useState } from 'react';
 import { budgetService } from '../services/budgetService';
+import DashboardLayout from '../components/layout/DashboardLayout';
+import CategorySelect from '../components/ui/CategorySelect';
+import MonthSelect from '../components/ui/MonthSelect';
+
+import { motion } from 'framer-motion';
+import {
+  FiTrash2,
+  FiTarget,
+  FiPlus,
+  FiTrendingUp,
+} from 'react-icons/fi';
 
 const categories = [
   'Electricity',
@@ -16,17 +27,74 @@ const formatPKR = (amount) =>
     maximumFractionDigits: 0,
   }).format(amount || 0);
 
+const getCategoryStyle = (category) => {
+  switch (category) {
+    case 'Electricity':
+      return 'bg-yellow-100 text-yellow-700';
+
+    case 'Water':
+      return 'bg-blue-100 text-blue-700';
+
+    case 'Gas':
+      return 'bg-orange-100 text-orange-700';
+
+    case 'Internet':
+      return 'bg-purple-100 text-purple-700';
+
+    default:
+      return 'bg-slate-100 text-slate-700';
+  }
+};
+
+const getStatusStyle = (status) => {
+  switch (status) {
+    case 'safe':
+      return {
+        badge: 'bg-green-100 text-green-700',
+        bar: 'bg-green-500',
+      };
+
+    case 'watch':
+      return {
+        badge: 'bg-yellow-100 text-yellow-700',
+        bar: 'bg-yellow-500',
+      };
+
+    case 'warning':
+      return {
+        badge: 'bg-orange-100 text-orange-700',
+        bar: 'bg-orange-500',
+      };
+
+    case 'exceeded':
+      return {
+        badge: 'bg-red-100 text-red-700',
+        bar: 'bg-red-500',
+      };
+
+    default:
+      return {
+        badge: 'bg-slate-100 text-slate-700',
+        bar: 'bg-slate-500',
+      };
+  }
+};
+
 const BudgetsPage = () => {
   const [budgets, setBudgets] = useState([]);
-  const [progressMap, setProgressMap] = useState({});
-  const [loading, setLoading] = useState(true);
+  const [progressMap, setProgressMap] =
+    useState({});
 
-  const [formData, setFormData] = useState({
-    category: 'Electricity',
-    amount: '',
-    month: '',
-    notes: '',
-  });
+  const [loading, setLoading] =
+    useState(true);
+
+  const [formData, setFormData] =
+    useState({
+      category: 'Electricity',
+      amount: '',
+      month: '',
+      notes: '',
+    });
 
   useEffect(() => {
     loadBudgets();
@@ -69,212 +137,404 @@ const BudgetsPage = () => {
   const handleChange = (e) => {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value,
+      [e.target.name]:
+        e.target.value,
     });
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit =
+    async (e) => {
+      e.preventDefault();
 
-    try {
-      await budgetService.createBudget({
-        category: formData.category,
-        amount: Number(formData.amount),
-        month: formData.month,
-        notes: formData.notes,
-      });
+      try {
+        await budgetService.createBudget(
+          {
+            category:
+              formData.category,
+            amount: Number(
+              formData.amount
+            ),
+            month:
+              formData.month,
+            notes:
+              formData.notes,
+          }
+        );
 
-      setFormData({
-        category: 'Electricity',
-        amount: '',
-        month: '',
-        notes: '',
-      });
+        setFormData({
+          category:
+            'Electricity',
+          amount: '',
+          month: '',
+          notes: '',
+        });
 
-      loadBudgets();
-    } catch (err) {
-      alert(
-        err.response?.data?.message ||
-          'Failed to create budget'
-      );
-    }
-  };
+        loadBudgets();
+      } catch (err) {
+        alert(
+          err.response?.data
+            ?.message ||
+            'Failed to create budget'
+        );
+      }
+    };
 
-  const handleDelete = async (id) => {
-    if (
-      !window.confirm(
-        'Delete this budget?'
-      )
-    ) {
-      return;
-    }
+  const handleDelete =
+    async (id) => {
+      if (
+        !window.confirm(
+          'Delete this budget?'
+        )
+      ) {
+        return;
+      }
 
-    try {
-      await budgetService.deleteBudget(id);
-      loadBudgets();
-    } catch (err) {
-      alert(
-        err.response?.data?.message ||
-          'Failed to delete budget'
-      );
-    }
-  };
+      try {
+        await budgetService.deleteBudget(
+          id
+        );
+
+        loadBudgets();
+      } catch (err) {
+        alert(
+          err.response?.data
+            ?.message ||
+            'Failed to delete budget'
+        );
+      }
+    };
+
+  const totalBudget =
+    budgets.reduce(
+      (sum, budget) =>
+        sum + budget.amount,
+      0
+    );
+
+  const totalSpent =
+    Object.values(
+      progressMap
+    ).reduce(
+      (sum, progress) =>
+        sum +
+        (progress?.spentAmount ||
+          0),
+      0
+    );
 
   if (loading) {
     return (
-      <div className="p-8">
-        Loading budgets...
-      </div>
+      <DashboardLayout>
+        <div className="p-8">
+          Loading budgets...
+        </div>
+      </DashboardLayout>
     );
   }
 
   return (
-    <div className="max-w-7xl mx-auto p-8">
-      <h1 className="text-3xl font-bold mb-6">
-        Budget Management
-      </h1>
+    <DashboardLayout>
+      <div className="space-y-8">
+        {/* Header */}
+        <div>
+          <h1 className="text-3xl font-bold text-slate-900">
+            Budget Management
+          </h1>
 
-      <form
-        onSubmit={handleSubmit}
-        className="border rounded-lg p-6 mb-8"
-      >
-        <h2 className="text-xl font-semibold mb-4">
-          Create Budget
-        </h2>
-
-        <div className="grid md:grid-cols-2 gap-4">
-          <select
-            name="category"
-            value={formData.category}
-            onChange={handleChange}
-            className="border p-3 rounded"
-          >
-            {categories.map((category) => (
-              <option
-                key={category}
-                value={category}
-              >
-                {category}
-              </option>
-            ))}
-          </select>
-
-          <input
-            type="number"
-            name="amount"
-            placeholder="Budget Amount"
-            value={formData.amount}
-            onChange={handleChange}
-            className="border p-3 rounded"
-            required
-          />
-
-          <input
-            type="month"
-            name="month"
-            value={formData.month}
-            onChange={handleChange}
-            className="border p-3 rounded"
-            required
-          />
-
-          <input
-            type="text"
-            name="notes"
-            placeholder="Notes"
-            value={formData.notes}
-            onChange={handleChange}
-            className="border p-3 rounded"
-          />
+          <p className="text-slate-500 mt-2">
+            Create monthly budgets
+            and monitor spending.
+          </p>
         </div>
 
-        <button
-          type="submit"
-          className="mt-4 px-5 py-2 border rounded"
+        {/* Summary Card */}
+        <motion.div
+          initial={{
+            opacity: 0,
+            y: 20,
+          }}
+          animate={{
+            opacity: 1,
+            y: 0,
+          }}
+          className="bg-gradient-to-r from-blue-700 to-blue-500 rounded-3xl text-white p-8 shadow-xl"
         >
-          Create Budget
-        </button>
-      </form>
+          <div className="grid md:grid-cols-2 gap-8">
+            <div className="flex items-center gap-4">
+              <FiTarget size={34} />
 
-      {budgets.length === 0 ? (
-        <div>No budgets found.</div>
-      ) : (
-        <table className="w-full border">
-          <thead>
-            <tr>
-              <th className="border p-3">
-                Category
-              </th>
-              <th className="border p-3">
-                Budget
-              </th>
-              <th className="border p-3">
-                Month
-              </th>
-              <th className="border p-3">
-                Progress
-              </th>
-              <th className="border p-3">
-                Status
-              </th>
-              <th className="border p-3">
-                Actions
-              </th>
-            </tr>
-          </thead>
+              <div>
+                <p className="text-blue-100">
+                  Total Budget
+                </p>
 
-          <tbody>
-            {budgets.map((budget) => {
-              const progress =
-                progressMap[budget._id];
+                <h2 className="text-5xl font-bold text-white">
+                  {formatPKR(
+                    totalBudget
+                  )}
+                </h2>
+              </div>
+            </div>
 
-              return (
-                <tr key={budget._id}>
-                  <td className="border p-3">
-                    {budget.category}
-                  </td>
+            <div className="flex items-center gap-4">
+              <FiTrendingUp
+                size={34}
+              />
 
-                  <td className="border p-3">
-                    {formatPKR(
-                      budget.amount
-                    )}
-                  </td>
+              <div>
+                <p className="text-blue-100">
+                  Total Spent
+                </p>
 
-                  <td className="border p-3">
-                    {budget.month}
-                  </td>
+                <h2 className="text-5xl font-bold text-white">
+                  {formatPKR(
+                    totalSpent
+                  )}
+                </h2>
+              </div>
+            </div>
+          </div>
+        </motion.div>
 
-                  <td className="border p-3">
-                    {progress
-                      ? `${progress.percentageUsed}%`
-                      : '-'}
-                  </td>
+        {/* Create Budget Form */}
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-md p-8">
+          <h2 className="text-2xl font-semibold mb-6 flex items-center gap-2">
+            <FiPlus />
+            Create Budget
+          </h2>
 
-                  <td className="border p-3">
-                    {progress
-                      ? progress.status
-                      : '-'}
-                  </td>
+          <form
+            onSubmit={
+              handleSubmit
+            }
+            className="grid lg:grid-cols-2 gap-6"
+          >
+            <CategorySelect
+              value={
+                formData.category
+              }
+              onChange={(
+                value
+              ) =>
+                setFormData({
+                  ...formData,
+                  category:
+                    value,
+                })
+              }
+              options={
+                categories
+              }
+            />
 
-                  <td className="border p-3">
-                    <button
-                      onClick={() =>
-                        handleDelete(
-                          budget._id
-                        )
-                      }
-                      className="px-3 py-1 border rounded"
-                    >
-                      Delete
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      )}
-    </div>
+            <input
+              type="number"
+              name="amount"
+              placeholder="Budget Amount"
+              value={
+                formData.amount
+              }
+              onChange={
+                handleChange
+              }
+              className="border border-slate-300 rounded-xl p-4 focus:ring-2 focus:ring-blue-500 outline-none"
+              required
+            />
+
+            <MonthSelect
+              value={
+                formData.month
+              }
+              onChange={(
+                value
+              ) =>
+                setFormData({
+                  ...formData,
+                  month: value,
+                })
+              }
+            />
+
+            <input
+              type="text"
+              name="notes"
+              placeholder="Notes"
+              value={
+                formData.notes
+              }
+              onChange={
+                handleChange
+              }
+              className="border border-slate-300 rounded-xl p-4 focus:ring-2 focus:ring-blue-500 outline-none"
+            />
+
+            <button
+              type="submit"
+              className="lg:col-span-2 bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-xl font-semibold transition"
+            >
+              Create Budget
+            </button>
+          </form>
+        </div>
+
+        {/* Budget Cards */}
+        {budgets.length === 0 ? (
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-md p-8 text-center text-slate-500">
+            No budgets found.
+          </div>
+        ) : (
+          <div className="grid gap-6">
+            {budgets.map(
+              (budget) => {
+                const progress =
+                  progressMap[
+                    budget._id
+                  ];
+
+                const status =
+                  getStatusStyle(
+                    progress?.status
+                  );
+
+                return (
+                  <motion.div
+                    key={
+                      budget._id
+                    }
+                    whileHover={{
+                      y: -4,
+                    }}
+                    className="bg-white rounded-3xl border border-slate-200 shadow-md p-6"
+                  >
+                    <div className="flex flex-col lg:flex-row lg:justify-between gap-6">
+                      <div>
+                        <span
+                          className={`inline-block px-3 py-1 rounded-full text-sm font-medium mb-3 ${getCategoryStyle(
+                            budget.category
+                          )}`}
+                        >
+                          {
+                            budget.category
+                          }
+                        </span>
+
+                        <h3 className="text-2xl font-bold">
+                          {formatPKR(
+                            budget.amount
+                          )}
+                        </h3>
+
+                        <p className="text-slate-500 mt-1">
+                          {
+                            budget.month
+                          }
+                        </p>
+
+                        {budget.notes && (
+                          <p className="mt-3 text-slate-700">
+                            {
+                              budget.notes
+                            }
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="lg:w-1/2">
+                        {progress ? (
+                          <>
+                            <div className="flex justify-between mb-2">
+                              <span className="text-sm text-slate-500">
+                                Budget
+                                Usage
+                              </span>
+
+                              <span className="font-semibold">
+                                {
+                                  progress.percentageUsed
+                                }
+                                %
+                              </span>
+                            </div>
+
+                            <div className="w-full h-4 bg-slate-200 rounded-full overflow-hidden">
+                              <div
+                                className={`h-full ${status.bar}`}
+                                style={{
+                                  width: `${Math.min(
+                                    progress.percentageUsed,
+                                    100
+                                  )}%`,
+                                }}
+                              />
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4 mt-5 text-sm">
+                              <div>
+                                <p className="text-slate-500">
+                                  Spent
+                                </p>
+
+                                <p className="font-semibold">
+                                  {formatPKR(
+                                    progress.spentAmount
+                                  )}
+                                </p>
+                              </div>
+
+                              <div>
+                                <p className="text-slate-500">
+                                  Remaining
+                                </p>
+
+                                <p className="font-semibold">
+                                  {formatPKR(
+                                    progress.remainingAmount
+                                  )}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="mt-4 flex items-center justify-between">
+                              <span
+                                className={`px-3 py-1 rounded-full text-sm font-medium ${status.badge}`}
+                              >
+                                {
+                                  progress.status
+                                }
+                              </span>
+
+                              <button
+                                onClick={() =>
+                                  handleDelete(
+                                    budget._id
+                                  )
+                                }
+                                className="text-red-500 hover:text-red-700 transition"
+                              >
+                                <FiTrash2
+                                  size={
+                                    22
+                                  }
+                                />
+                              </button>
+                            </div>
+                          </>
+                        ) : (
+                          <p className="text-slate-500">
+                            Progress
+                            unavailable
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </motion.div>
+                );
+              }
+            )}
+          </div>
+        )}
+      </div>
+    </DashboardLayout>
   );
 };
 

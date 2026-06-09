@@ -36,17 +36,20 @@ const getDashboardReport = asyncHandler(async (req, res) => {
       : 0;
 
   return new ApiResponse(
-    200,
-    {
-      walletBalance: wallet?.balance || 0,
-      totalExpenses,
-      totalBudgetAmount,
-      budgetUsagePercentage,
-      totalBudgets: budgets.length,
-      totalExpenseRecords: expenses.length,
-    },
-    'Dashboard report retrieved successfully'
-  ).send(res);
+  200,
+  {
+    walletBalance: wallet?.balance || 0,
+    totalExpenses,
+    totalBudgetAmount,
+    budgetUsagePercentage,
+    totalBudgets: budgets.length,
+    totalExpenseRecords: expenses.length,
+
+    expenses,
+    budgets,
+  },
+  'Dashboard report retrieved successfully'
+).send(res);
 });
 
 const getExpenseSummary = asyncHandler(async (req, res) => {
